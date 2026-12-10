@@ -26,11 +26,30 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 def load_image(upload):
-    if upload is None: return None
-    arr=np.frombuffer(upload.getvalue(),np.uint8)
-    bgr=cv2.imdecode(arr,cv2.IMREAD_COLOR)
-    if bgr is None: raise ValueError("Could not decode this image. Use PNG, JPG or JPEG.")
-    return cv2.cvtColor(bgr,cv2.COLOR_BGR2RGB)
+    if upload is None:
+        return None
+
+    try:
+        image_bytes = upload.getvalue()
+
+        if not image_bytes:
+            raise ValueError("The uploaded image is empty.")
+
+        arr = np.frombuffer(image_bytes, dtype=np.uint8)
+        bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+
+        if bgr is None:
+            raise ValueError("Unable to read image. Please upload PNG, JPG or JPEG.")
+
+        rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+
+        if rgb.shape[0] < 16 or rgb.shape[1] < 16:
+            raise ValueError("Please upload an image at least 16 × 16 pixels.")
+
+        return rgb
+
+    except Exception as e:
+        raise ValueError(f"Image upload failed: {e}")
 
 def to_gray(img): return cv2.cvtColor(img,cv2.COLOR_RGB2GRAY)
 def safe_uint8(a):
@@ -41,14 +60,34 @@ def fig_show(image, title="", cmap=None):
     fig,ax=plt.subplots(figsize=(6,4))
     ax.imshow(image,cmap=cmap); ax.set_title(title); ax.axis("off")
     st.pyplot(fig); plt.close(fig)
+
 def image_metrics(ref, test):
-    h=min(ref.shape[0],test.shape[0]); w=min(ref.shape[1],test.shape[1])
-    a=ref[:h,:w]; b=test[:h,:w]
+    h = min(ref.shape[0], test.shape[0])
+    w = min(ref.shape[1], test.shape[1])
+
+    if h < 7 or w < 7:
+        raise ValueError("Images must be at least 7 × 7 pixels.")
+
+    a = ref[:h, :w].astype(np.uint8)
+    b = test[:h, :w].astype(np.uint8)
+
     return {
-        "MSE":float(mean_squared_error(a.astype(np.float32),b.astype(np.float32))),
-        "PSNR (dB)":float(peak_signal_noise_ratio(a,b,data_range=255)),
-        "SSIM":float(structural_similarity(a,b,channel_axis=2,data_range=255))
+        "MSE": float(mean_squared_error(
+            a.astype(np.float32), b.astype(np.float32)
+        )),
+        "PSNR (dB)": float(
+            peak_signal_noise_ratio(a, b, data_range=255)
+        ),
+        "SSIM": float(
+            structural_similarity(
+                a, b,
+                channel_axis=-1,
+                data_range=255,
+                win_size=7
+            )
+        )
     }
+
 def extract_features(img):
     gray=to_gray(img)
     hsv=cv2.cvtColor(img,cv2.COLOR_RGB2HSV)
