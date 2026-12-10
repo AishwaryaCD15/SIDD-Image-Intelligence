@@ -1,0 +1,10 @@
+streamlit>=1.35
+numpy<2.0
+pandas>=2.0
+Pillow>=10.0
+opencv-python-headless>=4.9
+matplotlib>=3.8
+scipy>=1.11
+scikit-image>=0.22
+PyWavelets>=1.5
+scikit-learn>=1.4
