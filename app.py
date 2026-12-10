@@ -15,7 +15,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
-st.set_page_config(page_title="SIDD Image Intelligence ", page_icon="🖼️", layout="wide")
+st.set_page_config(page_title="SIDD Image Intelligence and Analysis System", page_icon="🖼️", layout="wide")
 st.markdown("""
 <style>
 .block-container{padding-top:1.5rem;max-width:1400px}
@@ -91,7 +91,7 @@ def make_patch_data(noisy, clean, patch=64, stride=64):
                 X.append(list(f.values())); y.append(label)
     return np.asarray(X),np.asarray(y),list(extract_features(noisy[:min(64,h),:min(64,w)]).keys())
 
-st.markdown('<div class="hero"><h1>🖼️ SIDD Image Intelligence Lab</h1><p>AI-Based Intelligent Image Processing and Analysis System · Smartphone Image Denoising Dataset (SIDD-Small)</p></div>',unsafe_allow_html=True)
+st.markdown('<div class="hero"><h1>🖼️ SIDD Image Intelligence and Analysis System</h1><p>AI-Based Intelligent Image Processing and Analysis System · Smartphone Image Denoising Dataset (SIDD-Small)</p></div>',unsafe_allow_html=True)
 st.caption("Academic demonstration application | Upload your own SIDD noisy image and its matching ground-truth image for quantitative evaluation.")
 with st.sidebar:
     st.header("Image input")
