@@ -7,3 +7,4 @@ opencv-python-headless==4.10.0.84
 scikit-image==0.25.2
 Pillow==11.1.0
 scikit-learn==1.6.1
+PyWavelets==1.8.0
