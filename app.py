@@ -25,6 +25,8 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+MAX_SIDE = 1024  # larger images are centre-cropped to stay within server memory
+
 def load_image(upload):
     if upload is None:
         return None
@@ -45,6 +47,13 @@ def load_image(upload):
 
         if rgb.shape[0] < 16 or rgb.shape[1] < 16:
             raise ValueError("Please upload an image at least 16 × 16 pixels.")
+
+        h, w = rgb.shape[:2]
+        if max(h, w) > MAX_SIDE:
+            # Crop instead of resizing: resizing would smooth away the noise being studied
+            top, left = max(0, (h - MAX_SIDE) // 2), max(0, (w - MAX_SIDE) // 2)
+            rgb = rgb[top:top + MAX_SIDE, left:left + MAX_SIDE].copy()
+            st.info(f"Image is {w} × {h} px, so the central {rgb.shape[1]} × {rgb.shape[0]} px region is analysed.")
 
         return rgb
 
